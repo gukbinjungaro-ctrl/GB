@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1120">
+<title>정국빈</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"정국빈","short_name":"정국빈","display":"standalone","background_color":"#0b1120","theme_color":"#0b1120","start_url":"."}'>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #151e32;
+    --card-sub: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #28354d;
+    --accent: #38bdf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --purple: #a78bfa;
+    --danger: #f87171;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 14px 13px 40px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    line-height: 1.45;
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .app-title {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .ticker-badge {
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .top-actions { display: flex; gap: 6px; }
+  .btn-icon {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-icon.syncing { opacity: 0.6; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 15px;
+    margin-bottom: 11px;
+  }
+  .card-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .hero-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .hero-shares {
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .hero-shares span {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .hero-pct {
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .progress-track {
+    width: 100%;
+    height: 11px;
+    background: #0f172a;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 11px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0284c7, #38bdf8, #34d399);
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .metric-box {
+    background: var(--card-sub);
+    border-radius: 12px;
+    padding: 9px 8px;
+    text-align: center;
+  }
+  .metric-box .m-title {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .metric-box .m-val {
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+  .metric-box .m-sub {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .div-item {
+    background: var(--card-sub);
+    border-radius: 12px;
+    padding: 10px 11px;
+  }
+  .div-item .d-lbl {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .div-item .d-krw {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--green);
+  }
+  .div-item .d-usd {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .input-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .input-wrap label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .input-wrap input {
+    width: 100%;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    outline: none;
+  }
+  .input-wrap input:focus { border-color: var(--accent); }
+  .btn-primary {
+    width: 100%;
+    margin-top: 10px;
+    background: var(--accent);
+    color: #0b1120;
+    border: none;
+    border-radius: 11px;
+    padding: 11px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .history-list {
+    margin-top: 10px;
+    max-height: 210px;
+    overflow-y: auto;
+  }
+  .hist-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    background: var(--card-sub);
+    border-radius: 10px;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+  }
+  .hist-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .hist-del {
+    background: none;
+    border: none;
+    color: var(--danger);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 6px;
+  }
+
+  .status-bar {
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 0 2px;
+  }
+  .tax-toggle {
+    display: flex;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  .tax-toggle button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .tax-toggle button.active {
+    background: var(--accent);
+    color: #0b1120;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    width: 100%;
+    max-width: 390px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal h3 { margin: 0 0 12px; font-size: 16px; }
+  .form-group { margin-bottom: 10px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .form-group input {
+    width: 100%;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 14px;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .modal-actions button {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+  }
+  .backup-box {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+  }
+  .backup-box button {
+    flex: 1;
+    background: var(--card-sub);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="app-title">정국빈 <span class="ticker-badge">SCHD</span></div>
+  <div class="top-actions">
+    <button class="btn-icon" id="syncBtn" onclick="syncMarketData()">↻ 환율·시세 갱신</button>
+    <button class="btn-icon" onclick="openSettings()">⚙ 기준설정</button>
+  </div>
+</div>
+
+<div class="status-bar">
+  <span id="marketStatusText">현재가 $36.00 · 환율 ₩1,400</span>
+  <div class="tax-toggle">
+    <button id="taxBtnStd" class="active" onclick="setTaxMode('STD')">직투(15.4%)</button>
+    <button id="taxBtnIsa" onclick="setTaxMode('ISA')">ISA/연금(비과세)</button>
+  </div>
+</div>
+
+<!-- 1. 목표 달성 현황 카드 -->
+<div class="card">
+  <div class="card-label">
+    <span>목표 수량 달성률</span>
+    <span id="targetDateBadge" style="color:var(--amber);">2027.12.31까지</span>
+  </div>
+  <div class="hero-row">
+    <div class="hero-shares" id="sharesDisplay">1,000 <span>/ 2,000주</span></div>
+    <div class="hero-pct" id="pctDisplay">50.0%</div>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressBar" style="width: 50%;"></div>
+  </div>
+  <div class="grid-3">
+    <div class="metric-box">
+      <div class="m-title">남은 수량</div>
+      <div class="m-val" id="remainShares">1,000주</div>
+      <div class="m-sub" id="remainCostKrw">약 ₩5,040만 필요</div>
+    </div>
+    <div class="metric-box">
+      <div class="m-title">남은 기간</div>
+      <div class="m-val" id="remainDays" style="color:var(--amber);">D-370일</div>
+      <div class="m-sub" id="remainMonthsSub">약 12.2개월</div>
+    </div>
+    <div class="metric-box">
+      <div class="m-title">월 권장 매수</div>
+      <div class="m-val" id="monthlyReq" style="color:var(--accent);">82.0주/월</div>
+      <div class="m-sub" id="monthlyReqKrw">월 약 ₩413만</div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. 평단가 · 평가금액 · 수익률 카드 -->
+<div class="card">
+  <div class="card-label">
+    <span>내 계좌 평가 및 수익 현황</span>
+    <span id="yocBadge" style="color:var(--green);">투자원금 배당률(YoC) 3.68%</span>
+  </div>
+  <div class="grid-2">
+    <div class="div-item">
+      <div class="d-lbl">평균 매입단가 / 현재가</div>
+      <div class="d-krw" id="avgPriceDisplay" style="color:var(--text);">$34.20 <span style="font-size:12px; color:var(--muted);">/ $36.00</span></div>
+      <div class="d-usd" id="avgFxDisplay">평균 매입환율 ₩1,350</div>
+    </div>
+    <div class="div-item">
+      <div class="d-lbl">평가금액 및 수익률 (원화)</div>
+      <div class="d-krw" id="evalKrwDisplay">₩50,400,000</div>
+      <div class="d-usd" id="profitDisplay" style="color:var(--green);">+₩4,230,000 (+9.16%)</div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. 예상 배당금 카드 -->
+<div class="card">
+  <div class="card-label">
+    <span id="divCardTitle">예상 배당금 (직투 15.4% 세후)</span>
+    <span id="dpsInfo">연 주당배당 $1.26 (3.5%)</span>
+  </div>
+  <div class="grid-2">
+    <div class="div-item">
+      <div class="d-lbl">현재 보유 연 예상 배당</div>
+      <div class="d-krw" id="curYearDivKrw">₩1,491,200</div>
+      <div class="d-usd" id="curYearDivUsd">$1,065.1 / 월 약 ₩12.4만</div>
+    </div>
+    <div class="div-item">
+      <div class="d-lbl">목표 달성 시 연 예상 배당</div>
+      <div class="d-krw" id="goalYearDivKrw" style="color:var(--purple);">₩2,982,400</div>
+      <div class="d-usd" id="goalYearDivUsd">$2,130.3 / 월 약 ₩24.9만</div>
+    </div>
+  </div>
+  <div style="margin-top:8px; font-size:11px; color:var(--muted); display:flex; justify-content:space-between;">
+    <span>분기 예상 배당(3·6·9·12월): <strong id="quarterDivKrw" style="color:var(--text);">₩372,800</strong></span>
+    <span>배당 재투자 시: <strong id="dripShares" style="color:var(--accent);">연 +29.6주 자동증가</strong></span>
+  </div>
+</div>
+
+<!-- 4. 추가 매수 기록 카드 (매입단가·환율 개별 입력) -->
+<div class="card">
+  <div class="card-label">
+    <span>추가 매수 기록 (평단가 자동 계산)</span>
+    <span style="color:var(--accent); cursor:pointer;" onclick="openEditInitial()">기존 잔고 수정</span>
+  </div>
+  <div class="input-grid">
+    <div class="input-wrap">
+      <label>매수 주수 (주)</label>
+      <input type="number" id="inShares" placeholder="예: 10" step="0.0001">
+    </div>
+    <div class="input-wrap">
+      <label>매입 단가 ($)</label>
+      <input type="number" id="inPrice" placeholder="현재가 자동입력" step="0.01">
+    </div>
+    <div class="input-wrap">
+      <label>적용 환율 (원/$)</label>
+      <input type="number" id="inFx" placeholder="현재환율 자동입력" step="1">
+    </div>
+    <div class="input-wrap">
+      <label>매수 일자</label>
+      <input type="date" id="inDate">
+    </div>
+  </div>
+  <button class="btn-primary" onclick="addPurchase()">+ 매수 내역 추가하기</button>
+
+  <div class="history-list" id="historyList"></div>
+</div>
+
+<!-- 기준 설정 모달 -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <h3>목표 및 시장 기준 설정</h3>
+    <div class="form-group">
+      <label>목표 수량 (주)</label>
+      <input type="number" id="setTargetShares">
+    </div>
+    <div class="form-group">
+      <label>목표 달성 기한</label>
+      <input type="date" id="setTargetDate">
+    </div>
+    <div class="form-group">
+      <label>SCHD 현재 주가 ($)</label>
+      <input type="number" id="setPrice" step="0.01">
+    </div>
+    <div class="form-group">
+      <label>연간 예상 주당 배당금 DPS ($)</label>
+      <input type="number" id="setDps" step="0.01">
+    </div>
+    <div class="form-group">
+      <label>현재 적용 환율 (원/$)</label>
+      <input type="number" id="setRate" step="1">
+    </div>
+    <div class="modal-actions">
+      <button style="background:var(--card-sub); color:var(--text);" onclick="closeSettings()">취소</button>
+      <button style="background:var(--accent); color:#0b1120;" onclick="saveSettings()">저장하기</button>
+    </div>
+    <div class="backup-box">
+      <button onclick="exportData()">데이터 복사(백업)</button>
+      <button onclick="importData()">데이터 붙여넣기(복원)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_STATE = {
+    targetShares: 2000,
+    targetDate: '2027-12-31',
+    currentPrice: 36.00,
+    annualDps: 1.26,
+    currentFx: 1400,
+    taxMode: 'STD',
+    lastSync: '',
+    trades: [
+      { id: 1, date: '2026-12-26', shares: 1000, price: 34.20, fx: 1350 }
+    ]
+  };
+
+  let state = JSON.parse(localStorage.getItem('schd_pro_v1') || 'null') || DEFAULT_STATE;
+
+  function saveState() {
+    localStorage.setItem('schd_pro_v1', JSON.stringify(state));
+    render();
+  }
+
+  function fmt(n, dec = 0) {
+    return Number(n).toLocaleString('ko-KR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+
+  function setTaxMode(mode) {
+    state.taxMode = mode;
+    saveState();
+  }
+
+  async function syncMarketData() {
+    const btn = document.getElementById('syncBtn');
+    btn.textContent = '갱신 중...';
+    btn.classList.add('syncing');
+
+    try {
+      const fxRes = await fetch('https://open.er-api.com/v6/latest/USD');
+      const fxJson = await fxRes.json();
+      if (fxJson && fxJson.rates && fxJson.rates.KRW) {
+        state.currentFx = Math.round(fxJson.rates.KRW);
+      }
+    } catch (e) {}
+
+    try {
+      const proxyUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent('https://query1.finance.yahoo.com/v8/finance/chart/SCHD?interval=1d&range=5d');
+      const stkRes = await fetch(proxyUrl);
+      const stkWrapper = await stkRes.json();
+      const stkJson = JSON.parse(stkWrapper.contents);
+      const meta = stkJson.chart.result[0].meta;
+      if (meta && meta.regularMarketPrice) {
+        state.currentPrice = Number(meta.regularMarketPrice.toFixed(2));
+      }
+    } catch (e) {}
+
+    const now = new Date();
+    state.lastSync = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    btn.textContent = '↻ 환율·시세 갱신';
+    btn.classList.remove('syncing');
+    saveState();
+
+    document.getElementById('inPrice').value = state.currentPrice;
+    document.getElementById('inFx').value = state.currentFx;
+  }
+
+  function render() {
+    let totalShares = 0;
+    let totalCostUsd = 0;
+    let totalCostKrw = 0;
+
+    state.trades.forEach(t => {
+      const s = Number(t.shares) || 0;
+      const p = Number(t.price) || 0;
+      const f = Number(t.fx) || state.currentFx;
+      totalShares += s;
+      totalCostUsd += s * p;
+      totalCostKrw += s * p * f;
+    });
+
+    const avgPriceUsd = totalShares > 0 ? totalCostUsd / totalShares : 0;
+    const avgFx = totalCostUsd > 0 ? totalCostKrw / totalCostUsd : state.currentFx;
+
+    const target = Math.max(1, Number(state.targetShares) || 2000);
+    const pct = Math.min(100, (totalShares / target) * 100);
+    const remainShares = Math.max(0, target - totalShares);
+
+    document.getElementById('taxBtnStd').classList.toggle('active', state.taxMode === 'STD');
+    document.getElementById('taxBtnIsa').classList.toggle('active', state.taxMode === 'ISA');
+    const syncNote = state.lastSync ? ` (${state.lastSync})` : '';
+    document.getElementById('marketStatusText').textContent = `현재가 $${state.currentPrice.toFixed(2)} · 환율 ₩${fmt(state.currentFx)}${syncNote}`;
+
+    document.getElementById('targetDateBadge').textContent = `${state.targetDate.replace(/-/g, '.')}까지`;
+    document.getElementById('sharesDisplay').innerHTML = `${fmt(totalShares, totalShares % 1 ? 2 : 0)} <span>/ ${fmt(target)}주</span>`;
+    document.getElementById('pctDisplay').textContent = `${pct.toFixed(1)}%`;
+    document.getElementById('progressBar').style.width = `${pct}%`;
+
+    const remainCostKrw = remainShares * state.currentPrice * state.currentFx;
+    document.getElementById('remainShares').textContent = `${fmt(remainShares, remainShares % 1 ? 2 : 0)}주`;
+    document.getElementById('remainCostKrw').textContent = remainShares > 0 ? `약 ₩${fmt(Math.round(remainCostKrw / 10000))}만 필요` : '목표 달성';
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const end = new Date(state.targetDate + 'T00:00:00');
+    const diffDays = Math.max(0, Math.ceil((end - today) / (1000 * 60 * 60 * 24)));
+    const diffMonths = Math.max(1, diffDays / 30.4375);
+
+    document.getElementById('remainDays').textContent = diffDays > 0 ? `D-${fmt(diffDays)}일` : '기한 도달';
+    document.getElementById('remainMonthsSub').textContent = `약 ${diffMonths.toFixed(1)}개월`;
+
+    const reqMonthlyShares = remainShares / diffMonths;
+    const reqMonthlyKrw = reqMonthlyShares * state.currentPrice * state.currentFx;
+    document.getElementById('monthlyReq').textContent = remainShares > 0 ? `${reqMonthlyShares.toFixed(1)}주/월` : '완료!';
+    document.getElementById('monthlyReqKrw').textContent = remainShares > 0 ? `월 약 ₩${fmt(Math.round(reqMonthlyKrw / 10000))}만` : '-';
+
+    const evalUsd = totalShares * state.currentPrice;
+    const evalKrw = evalUsd * state.currentFx;
+    const profitKrw = evalKrw - totalCostKrw;
+    const profitPct = totalCostKrw > 0 ? (profitKrw / totalCostKrw) * 100 : 0;
+
+    document.getElementById('avgPriceDisplay').innerHTML = `$${avgPriceUsd.toFixed(2)} <span style="font-size:12px; color:var(--muted);">/ $${state.currentPrice.toFixed(2)}</span>`;
+    document.getElementById('avgFxDisplay').textContent = `평균 매입환율 ₩${fmt(Math.round(avgFx))} · 원금 ₩${fmt(Math.round(totalCostKrw / 10000))}만`;
+    document.getElementById('evalKrwDisplay').textContent = `₩${fmt(Math.round(evalKrw))}`;
+
+    const profitEl = document.getElementById('profitDisplay');
+    const sign = profitKrw >= 0 ? '+' : '';
+    profitEl.style.color = profitKrw >= 0 ? 'var(--green)' : 'var(--danger)';
+    profitEl.textContent = `${sign}₩${fmt(Math.round(profitKrw))} (${sign}${profitPct.toFixed(2)}%)`;
+
+    const taxRate = state.taxMode === 'STD' ? 0.154 : 0;
+    const netFactor = 1 - taxRate;
+    const dps = Number(state.annualDps) || 1.26;
+    const curYieldPct = state.currentPrice > 0 ? (dps / state.currentPrice) * 100 : 0;
+    const yocPct = avgPriceUsd > 0 ? (dps / avgPriceUsd) * 100 : 0;
+
+    document.getElementById('yocBadge').textContent = `내 평단 배당률(YoC) ${yocPct.toFixed(2)}%`;
+    document.getElementById('divCardTitle').textContent = state.taxMode === 'STD' ? '예상 배당금 (직투 15.4% 세후)' : '예상 배당금 (ISA/연금 비과세)';
+    document.getElementById('dpsInfo').textContent = `연 주당 $${dps.toFixed(2)} (시가 ${curYieldPct.toFixed(2)}%)`;
+
+    const curNetUsd = totalShares * dps * netFactor;
+    const curNetKrw = curNetUsd * state.currentFx;
+    const goalNetUsd = target * dps * netFactor;
+    const goalNetKrw = goalNetUsd * state.currentFx;
+
+    document.getElementById('curYearDivKrw').textContent = `₩${fmt(Math.round(curNetKrw))}`;
+    document.getElementById('curYearDivUsd').textContent = `$${fmt(curNetUsd, 1)} / 월 약 ₩${(curNetKrw / 12 / 10000).toFixed(1)}만`;
+    document.getElementById('goalYearDivKrw').textContent = `₩${fmt(Math.round(goalNetKrw))}`;
+    document.getElementById('goalYearDivUsd').textContent = `$${fmt(goalNetUsd, 1)} / 월 약 ₩${(goalNetKrw / 12 / 10000).toFixed(1)}만`;
+
+    document.getElementById('quarterDivKrw').textContent = `₩${fmt(Math.round(curNetKrw / 4))}`;
+    const dripNewShares = state.currentPrice > 0 ? curNetUsd / state.currentPrice : 0;
+    document.getElementById('dripShares').textContent = `연 +${dripNewShares.toFixed(1)}주 재투자 가능`;
+
+    const histEl = document.getElementById('historyList');
+    histEl.innerHTML = '';
+    [...state.trades].reverse().forEach(t => {
+      const div = document.createElement('div');
+      div.className = 'hist-item';
+      div.innerHTML = `
+        <div>
+          <div><strong style="color:var(--accent);">+${fmt(t.shares, t.shares % 1 ? 2 : 0)}주</strong> <span style="color:var(--text);">@ $${Number(t.price).toFixed(2)}</span></div>
+          <div class="hist-meta">${t.date} · 환율 ₩${fmt(t.fx)} · 매수액 ₩${fmt(Math.round(t.shares * t.price * t.fx))}</div>
+        </div>
+        <button class="hist-del" onclick="deleteTrade(${t.id})">삭제</button>
+      `;
+      histEl.appendChild(div);
+    });
+  }
+
+  function addPurchase() {
+    const s = parseFloat(document.getElementById('inShares').value);
+    const p = parseFloat(document.getElementById('inPrice').value) || state.currentPrice;
+    const f = parseFloat(document.getElementById('inFx').value) || state.currentFx;
+    const d = document.getElementById('inDate').value || new Date().toISOString().slice(0, 10);
+
+    if (!s || s <= 0) {
+      alert('매수 주수를 입력해 주세요.');
+      return;
+    }
+    state.trades.push({ id: Date.now(), date: d, shares: s, price: p, fx: f });
+    document.getElementById('inShares').value = '';
+    saveState();
+  }
+
+  function deleteTrade(id) {
+    if (!confirm('이 매수 기록을 삭제할까요?')) return;
+    state.trades = state.trades.filter(t => t.id !== id);
+    saveState();
+  }
+
+  function openEditInitial() {
+    const s = prompt('초기 보유 수량(주)을 입력하세요 (기존 내역 초기화 후 재설정):', '1000');
+    if (s === null) return;
+    const p = prompt('초기 평균 매입단가($)를 입력하세요:', '34.20');
+    if (p === null) return;
+    const f = prompt('초기 평균 매입환율(원/$)을 입력하세요:', '1350');
+    if (f === null) return;
+
+    state.trades = [{
+      id: Date.now(),
+      date: new Date().toISOString().slice(0, 10),
+      shares: parseFloat(s) || 0,
+      price: parseFloat(p) || state.currentPrice,
+      fx: parseFloat(f) || state.currentFx
+    }];
+    saveState();
+  }
+
+  function openSettings() {
+    document.getElementById('setTargetShares').value = state.targetShares;
+    document.getElementById('setTargetDate').value = state.targetDate;
+    document.getElementById('setPrice').value = state.currentPrice;
+    document.getElementById('setDps').value = state.annualDps;
+    document.getElementById('setRate').value = state.currentFx;
+    document.getElementById('settingsModal').classList.add('open');
+  }
+
+  function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('open');
+  }
+
+  function saveSettings() {
+    state.targetShares = parseFloat(document.getElementById('setTargetShares').value) || 2000;
+    state.targetDate = document.getElementById('setTargetDate').value || '2027-12-31';
+    state.currentPrice = parseFloat(document.getElementById('setPrice').value) || 36.00;
+    state.annualDps = parseFloat(document.getElementById('setDps').value) || 1.26;
+    state.currentFx = parseFloat(document.getElementById('setRate').value) || 1400;
+    closeSettings();
+    saveState();
+  }
+
+  function exportData() {
+    const str = JSON.stringify(state);
+    navigator.clipboard.writeText(str).then(() => {
+      alert('현재 포트폴리오 데이터가 클립보드에 복사되었습니다. 메모장 등에 붙여넣어 백업하세요.');
+    }).catch(() => {
+      prompt('아래 텍스트를 전체 복사해 보관하세요:', str);
+    });
+  }
+
+  function importData() {
+    const str = prompt('백업해 둔 데이터 텍스트를 붙여넣으세요:');
+    if (!str) return;
+    try {
+      const parsed = JSON.parse(str);
+      if (parsed && Array.isArray(parsed.trades)) {
+        state = parsed;
+        closeSettings();
+        saveState();
+        alert('데이터가 복원되었습니다.');
+      }
+    } catch (e) {
+      alert('올바르지 않은 백업 형식입니다.');
+    }
+  }
+
+  document.getElementById('inDate').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('inPrice').value = state.currentPrice;
+  document.getElementById('inFx').value = state.currentFx;
+  render();
+  syncMarketData();
+</script>
+</body>
+</html>
